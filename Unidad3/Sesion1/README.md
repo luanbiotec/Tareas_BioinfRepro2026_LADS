@@ -145,21 +145,22 @@ A read with the CIGAR string `2S100M` was identified in the SAM file. This indic
 
 ## 5. Figures
 
-**Figure 1. Coverage across the reference.** Sequencing depth distribution, showing heterogeneous coverage and less-represented regions.
-
 ![Figure 1. Coverage across the reference](resultados_qualimap/figures/genome_coverage_across_reference.png)
 
-**Figure 2. Mapping quality (MAPQ).** Distribution of mapping quality values assigned to aligned reads, used to assess alignment confidence.
+**Figure 1. Coverage across the reference.** Sequencing depth distribution, showing heterogeneous coverage and less-represented regions.
 
 ![Figure 2. Mapping quality histogram](resultados_qualimap/figures/genome_mapping_quality_histogram.png)
 
-**Figure 3. Insert size.** Distribution of estimated distances between paired-end reads, used to characterize sequenced fragments and identify outliers.
+**Figure 2. Mapping quality (MAPQ).** Distribution of mapping quality values assigned to aligned reads, used to assess alignment confidence.
 
 ![Figure 3. Insert size histogram](resultados_qualimap/figures/genome_insert_size_histogram.png)
 
-**Figure 4. Read clipping profile.** Distribution of read ends not incorporated into the alignment, allowing identification of positions where clipping is concentrated.
+**Figure 3. Insert size.** Distribution of estimated distances between paired-end reads, used to characterize sequenced fragments and identify outliers.
 
 ![Figure 4. Read clipping profile](resultados_qualimap/figures/genome_reads_clipping_profile.png)
+
+**Figure 4. Read clipping profile.** Distribution of read ends not incorporated into the alignment, allowing identification of positions where clipping is concentrated.
+
 
 ## 6. Discussion
 
