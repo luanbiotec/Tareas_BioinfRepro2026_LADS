@@ -56,9 +56,11 @@ The commonly used approximate pLDDT ranges were applied for interpretation: 90�
 
 Boltz-2 generated a structural model of the GRB2–ZLY complex, represented in Figure 1.
 
-| Panel A. Static structure | Panel B. Rotational visualization |
-| ---------------------------- | ----------------------------------------------------------------------------------- |
-|![Boltz-2 GRB2-ZLY complex](figuras/Figura1_Boltz2_GRB2_ZLY.png) | [View the GRB2–ZLY complex video](resultados/boltz2/Boltz-2_GRB2-inhibidor_ZLY.mp4) |
+| **A**|
+|:--------------------------|
+| ![Boltz-2 GRB2-ZLY complex](figuras/Figura1_Boltz2_GRB2_ZLY.png) |
+| **B**|
+| [Download / View GRB2–ZLY Boltz-2 video](https://github.com/luanbiotec/Tareas_BioinfRepro2026_LADS/raw/refs/heads/main/Unidad3/Sesion3/resultados/boltz2/Boltz-2_GRB2-inhibidor_ZLY.mp4) |
 
 **Figure 1.** Structural prediction of the GRB2–ZLY complex using Boltz-2. (A) Static representation of the complex, with GRB2 in chain B and ZLY in chain A. (B) Rotational visualization of the predicted model; this does not represent a molecular dynamics simulation.
 
@@ -86,9 +88,11 @@ Furthermore, the affinity probability was 53.13%, representing a modest predicti
 
 AlphaFold 3 generated five monomeric models of GRB2. Model 0 was selected for structural representation and inspection of local confidence.
 
-| Panel A. Static structure | Panel B. Rotational visualization |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| ![AlphaFold 3 GRB2 structure](figuras/Figura2_AlphaFold3_GRB2_P62993.png)  | [View the GRB2 video](resultados/alphafold3/Alphafold3_GRB2_P62993_video.mp4) |
+|**A**|
+|:--------------------------|
+| ![AlphaFold 3 GRB2 structure](figuras/Figura2_AlphaFold3_GRB2_P62993.png) |
+|**B**|
+| [Download / View AlphaFold 3 GRB2 video](https://github.com/luanbiotec/Tareas_BioinfRepro2026_LADS/raw/refs/heads/main/Unidad3/Sesion3/resultados/alphafold3/Alphafold3_GRB2_P62993_video.mp4) | |
 
 **Figure 2.** Structural prediction of GRB2 using AlphaFold 3. (A) Monomeric GRB2 model (217 amino acids), obtained from the UniProt P62993 sequence. (B) Rotational visualization of the predicted structure; this does not represent a molecular dynamics simulation.
 
