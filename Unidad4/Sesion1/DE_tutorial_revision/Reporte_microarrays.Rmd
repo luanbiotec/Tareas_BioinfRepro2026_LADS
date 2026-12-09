@@ -1,0 +1,193 @@
+---
+title: "Análisis de expresión diferencial en microarrays de ratón"
+subtitle: "Diseño factorial de genotipo y tratamiento"
+author: "Luan Americo Da Silva"
+date: "`r format(Sys.Date(), '%d-%m-%Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+---
+
+# 1. Introducción
+
+Este informe presenta el análisis de expresión diferencial de un conjunto de datos de microarrays de ratón. Se utilizó la matriz completa de expresión (`Illum_data.txt`), que contiene 25.697 sondas y 16 muestras distribuidas en cuatro grupos experimentales.
+
+El diseño experimental considera dos factores: genotipo y tratamiento. El análisis se realizó mediante el tutorial de expresión diferencial adaptado a los criterios de esta actividad.
+
+# 2. Objetivos
+
+- Analizar la expresión diferencial utilizando la matriz completa.
+- Aplicar criterios de control de calidad y filtrado por detección.
+- Evaluar los efectos de genotipo, tratamiento y su interacción.
+- Realizar un análisis exploratorio mediante PCA.
+- Identificar procesos biológicos asociados a los resultados.
+- Generar un subconjunto aleatorio de 5.000 sondas como actividad independiente.
+
+# 3. Materiales y métodos
+
+## 3.1. Datos de entrada
+
+Se utilizaron los siguientes archivos:
+
+- `Illum_data.txt`: matriz completa con 25.697 sondas y 16 muestras.
+- `MouseRef-8_annot_full.txt`: anotación completa de las 25.697 sondas.
+- `YChrom_design.csv`: diseño experimental con cuatro grupos y cuatro réplicas por grupo.
+
+Los grupos experimentales corresponden a:
+
+| Grupo | Genotipo | Tratamiento |
+|---|---|---|
+| B.C | C57BL/6J | Castrado |
+| B.I | C57BL/6J | Intacto |
+| BY.C | C57BL/6J-chrY | Castrado |
+| BY.I | C57BL/6J-chrY | Intacto |
+
+## 3.2. Control de calidad y filtrado
+
+Se evaluó la calidad de las sondas mediante la anotación disponible. Se excluyeron las categorías `Bad` y `No match`, conservando las categorías `Good` y `Perfect`, incluidas sus variantes.
+
+Posteriormente, se aplicó un filtro de detección: una sonda debía presentar un valor de Detection P-value inferior a 0,04 en al menos una de las cuatro muestras de cada grupo. Esto equivale a exigir detección en al menos el 25% de las muestras de cada grupo.
+
+Después de estos filtros, se conservaron 11.358 sondas para el análisis de expresión diferencial.
+
+## 3.3. Parámetros del análisis
+
+Se modificaron los parámetros del tutorial original:
+
+- Número de permutaciones: 500.
+- Umbral FDR: 0,19.
+- **Análisis general:** se reemplazó `any` por `all`; todas las sondas agrupadas bajo cada `GeneID` debían cumplir el criterio FDR. Cuando una sonda no tenía `EntrezID`, se utilizó su `ProbeID` como identificador individual.
+- **Contrastes específicos de interacción:** primero se consideraron las sondas con `FDR.Int ≤ 0,19`; dentro de ese subconjunto se exigió que todas las sondas de cada identificador cumplieran el criterio del contraste correspondiente.
+- **Enriquecimiento GO:** se excluyeron las sondas sin `EntrezID` y se aplicó `all` por identificador Entrez, considerando las sondas anotadas asociadas a cada identificador.
+
+El análisis se realizó considerando los efectos de genotipo, tratamiento y la interacción entre ambos factores.
+
+## 3.4. Análisis exploratorio y enriquecimiento funcional
+
+Se realizó un análisis de componentes principales (PCA) para explorar la distribución de las muestras después de la normalización y el filtrado.
+
+Para el análisis funcional se utilizó topGO, considerando términos de Gene Ontology correspondientes a procesos biológicos (BP). Se aplicaron los algoritmos `classic` y `elim`, utilizando la prueba exacta de Fisher.
+
+# 4. Resultados
+
+## 4.1. Control de calidad y sondas seleccionadas
+
+De las 25.697 sondas iniciales, 24.326 superaron el criterio de control de calidad aplicado. Posteriormente, el filtro de detección permitió conservar 11.358 sondas para el análisis de expresión diferencial.
+
+Como actividad independiente, se generó un subconjunto aleatorio de 5.000 sondas a partir de la matriz completa, utilizando una semilla fija (`set.seed(2026)`). Este subconjunto se exportó como `Illum_data_sample.txt` y no reemplazó la matriz completa utilizada en el análisis principal.
+
+## 4.2. Análisis de componentes principales
+
+El PCA permitió explorar la variabilidad global entre las 16 muestras y observar sus patrones de agrupamiento según las condiciones experimentales.
+
+```{r pca, echo=FALSE, out.width="85%", fig.align="center"}
+knitr::include_graphics("output/PCA_samples.png")
+
+```
+## 4.3. Distribución de la expresión y control de calidad
+
+```{r qc, echo=FALSE, out.width="85%", fig.align="center"}
+knitr::include_graphics("output/boxplot_raw_probe_qc.png")
+```
+```{r treatment, echo=FALSE, out.width="85%", fig.align="center"}
+knitr::include_graphics("output/boxplot_raw_treatment.png")
+```
+```{r scatter, echo=FALSE, out.width="85%", fig.align="center"}
+knitr::include_graphics("output/Pairs_scatter_log2.png")
+```
+
+## 4.4. Expresión diferencial
+
+El análisis identificó sondas asociadas a efectos de genotipo, tratamiento e interacción entre ambos factores. La clasificación de los resultados a nivel de gen se realizó siguiendo los criterios implementados en el tutorial adaptado.
+
+La siguiente tabla resume las categorías de expresión diferencial:
+
+| FDR genotipo | FDR tratamiento | FDR interacción | Número de genes |
+|---:|---:|---:|---:|
+| 0 | 0 | 0 | 3.905 |
+| 0 | 0 | 1 | 80 |
+| 0 | 1 | 0 | 1.560 |
+| 0 | 1 | 1 | 97 |
+| 1 | 0 | 0 | 1.661 |
+| 1 | 0 | 1 | 96 |
+| 1 | 1 | 0 | 938 |
+| 1 | 1 | 1 | 115 |
+
+En total, 388 identificadores gen/probe fueron clasificados en categorías con interacción significativa (80 + 97 + 96 + 115). Esto indica que la respuesta asociada a uno de los factores depende del nivel del otro factor, de acuerdo con el modelo y los contrastes evaluados.
+
+## 4.5. Interacción entre genotipo y tratamiento
+
+La siguiente tabla resume los resultados de los contrastes de genotipo dentro de cada condición de tratamiento:
+
+| FDR genotipo en intactos | FDR genotipo en castrados | Número |
+|---:|---:|---:|
+| 0 | 0 | 17 |
+| 0 | 1 | 382 |
+| 1 | 0 | 124 |
+| 1 | 1 | 71 |
+
+La siguiente tabla resume los contrastes de tratamiento dentro de cada genotipo:
+
+| FDR tratamiento en B | FDR tratamiento en BY | Número |
+|---:|---:|---:|
+| 0 | 0 | 4 |
+| 0 | 1 | 361 |
+| 1 | 0 | 117 |
+| 1 | 1 | 112 |
+
+Estas dos tablas corresponden a los análisis específicos de interacción realizados por el tutorial. Sus categorías se calculan sobre las sondas que cumplen el criterio de interacción significativa, por lo que deben interpretarse dentro de ese contexto.
+
+## 4.6. Diagramas de Venn
+
+Los diagramas permiten visualizar la distribución de los resultados entre los contrastes evaluados.
+
+```{r venn_de, echo=FALSE, out.width="75%", fig.align="center"}
+knitr::include_graphics("output/vennDiagram_DiffExprs.png")
+```
+
+```{r venn_int, echo=FALSE, out.width="75%", fig.align="center"}
+knitr::include_graphics("output/vennDiagram_Int.png")
+```
+
+## 4.7. Enriquecimiento funcional: Gene Ontology
+
+El análisis de enriquecimiento funcional se realizó sobre los genes asociados a la interacción entre genotipo y tratamiento, utilizando la ontología de procesos biológicos (Biological Process, BP).
+
+Se identificaron 10.140 términos GO y se evaluaron 4.735 términos no triviales mediante los algoritmos `classic` y `elim` de topGO.
+
+La tabla presenta los 20 términos con mayor significancia según el algoritmo `elim`. Los valores corresponden a pruebas de Fisher y deben interpretarse como valores p nominales, no como valores ajustados por FDR.
+
+```{r go_table, echo=FALSE}
+go <- read.csv("output/GO_BP_Table.csv", check.names=FALSE)
+knitr::kable(go, caption="Principales términos GO de procesos biológicos")
+```
+
+Entre los términos destacados se encuentran procesos relacionados con señalización Wnt, quimiotaxis, regulación de la señalización del receptor de glucocorticoides y señalización mediada por receptores tirosina quinasa. Estos resultados sugieren posibles procesos biológicos asociados a la respuesta diferencial entre las condiciones experimentales. Sin embargo, deben considerarse exploratorios y requieren validación adicional.
+
+# 5. Discusión
+
+El análisis de expresión diferencial permitió evaluar simultáneamente los efectos del genotipo, el tratamiento y la interacción entre ambos factores en un diseño factorial de cuatro grupos experimentales.
+
+La identificación de 388 identificadores gen/probe en categorías con interacción significativa indica que existe un conjunto de respuestas cuya asociación con el genotipo y el tratamiento no puede interpretarse considerando ambos factores de manera independiente.
+
+El análisis de enriquecimiento funcional destacó procesos de señalización celular, respuesta inmunológica, quimiotaxis y regulación de procesos biológicos. Estos hallazgos proporcionan hipótesis para investigaciones posteriores, pero no demuestran por sí solos mecanismos causales.
+
+Es importante considerar que los resultados dependen de los criterios de filtrado, del umbral FDR seleccionado y de los contrastes definidos en el modelo.
+
+# 6. Conclusiones
+
+- Se procesó la matriz completa de 25.697 sondas, utilizando la anotación completa correspondiente.
+- Se conservaron 11.358 sondas después del control de calidad y el filtro de detección.
+- Se ejecutó el análisis con 500 permutaciones y un umbral FDR de 0,19.
+- Se identificaron 388 identificadores gen/probe en categorías con interacción significativa según la clasificación implementada en el tutorial.
+- El análisis funcional permitió identificar términos GO potencialmente relevantes, que deben interpretarse como resultados exploratorios.
+- Se generó y exportó independientemente un subconjunto aleatorio de 5.000 sondas.
+
+En conjunto, el trabajo permitió implementar un flujo de análisis reproducible para estudiar la expresión diferencial en un diseño factorial, integrando control de calidad, normalización, análisis exploratorio, contrastes estadísticos y enriquecimiento funcional.
+
+
