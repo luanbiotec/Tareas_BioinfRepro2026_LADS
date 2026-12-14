@@ -17,10 +17,19 @@ The repository is organized by unit and session to facilitate navigation, track 
 ```text
 Tareas_BioinfRepro2026_LADS/
 ├── README.md
-└── Unidad1/
+├── Unidad1/
+│   ├── Sesion1/
+│   ├── Sesion2/
+│   └── Sesion3/
+├── Unidad2/
+│   └── Sesion4/
+├── Unidad3/
+│   ├── Sesion1/
+│   ├── Sesion2/
+│   └── Sesion3/
+└── Unidad4/
     ├── Sesion1/
     └── Sesion2/
-```
 
 Each session directory contains the corresponding assignment files, scripts, documentation, and supporting evidence, where applicable.
 
