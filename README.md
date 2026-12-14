@@ -31,6 +31,8 @@ Tareas_BioinfRepro2026_LADS/
     ├── Sesion1/
     └── Sesion2/
 
+```
+
 Each session directory contains the corresponding assignment files, scripts, documentation, and supporting evidence, where applicable.
 
 ## Reproducibility
