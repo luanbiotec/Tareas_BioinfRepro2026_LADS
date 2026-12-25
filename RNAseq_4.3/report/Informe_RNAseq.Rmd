@@ -1,0 +1,321 @@
+---
+title: "Differential Gene Expression Analysis from RNA Sequencing Data"
+subtitle: "Assignment 4.3 — Unit 4, Session 3"
+author: "Luan Americo Da Silva"
+date: "`r format(Sys.Date(), '%d-%m-%Y')`"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  out.width = "95%"
+)
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+# 1. Introduction
+
+RNA sequencing (RNA-seq) enables the investigation of gene expression levels under different experimental conditions. Bioinformatics tools and statistical methods can be used to identify genes whose expression changes between experimental groups.
+
+This study analyzes four RNA-seq libraries from *Sulfolobus acidocaldarius*. The experimental design includes two genotypes, Wildtype and Mutant (Lrs14-like knockdown), grown under two conditions: planktonic growth and biofilm formation.
+
+The main objective is to identify differentially expressed genes according to growth condition and genotype, following the analytical workflow described in the course tutorial.
+
+# 2. Methods
+
+## 2.1. Dataset and experimental design
+
+Four gene-count files corresponding to the following experimental conditions were used:
+
+| File | Genotype | Condition |
+|:--|:--|:--|
+| MW001_P.count | Wildtype | Planktonic |
+| MW001_B3.count | Wildtype | Biofilm |
+| 0446_P.count | Mutant | Planktonic |
+| 0446_B3.count | Mutant | Biofilm |
+
+The four count files were copied to the student's personal working directory. The original files in the shared server directory were preserved without modification.
+
+## 2.2. Procedures described in the tutorial: steps 4–7
+
+Although the present assignment was performed starting from step 8, the preceding stages of the workflow are described below.
+
+**Quality control (step 4).** The tutorial proposes using NGSQC Toolkit through the IlluQC_PRLL.pl tool, executed via the `illuqc` alias. This tool generates sequencing quality statistics and reports, including information on base quality and GC content.
+
+**Sequence filtering (step 5).** Reads are filtered according to their Phred quality scores, removing sequences that do not meet the specified quality criteria. The tutorial uses a Phred quality threshold of 20 across at least 80% of the read length.
+
+**Read alignment (step 6).** Filtered reads are aligned against the *S. acidocaldarius* reference genome using BWA-MEM. A SAM file is generated for each library.
+
+**Gene abundance estimation (step 7).** HTSeq-count is used to assign aligned reads to genes defined in the GFF3 annotation file. This procedure generates gene-level count files for each library.
+
+These stages are described according to the tutorial's workflow. They were not repeated in this assignment because previously generated `.count` files were used. Therefore, no original quality-control or alignment results are presented as having been generated in this analysis.
+
+## 2.3. Count processing and filtering (steps 8.1–8.2)
+
+The analysis was performed in R version 4.4.3 using the `edgeR` package.
+
+The four count files were combined into a single count matrix, verifying the correspondence of gene identifiers across all libraries.
+
+The tutorial uses the `cpm()` function to obtain normalized values and refers to these results as RPKM. However, `cpm()` calculates *counts per million* (CPM), not RPKM. The computational procedure was retained to reproduce the tutorial.
+
+Genes with expression values greater than 1 CPM in at least three of the four libraries were retained. HTSeq technical categories were also excluded.
+
+## 2.4. Differential expression according to growth condition (step 8.3)
+
+Planktonic and biofilm conditions were compared using `edgeR`.
+
+A `DGEList` object was created, normalization factors were calculated using `calcNormFactors()`, and common and gene-specific dispersions were estimated using `estimateCommonDisp()` and `estimateTagwiseDisp()`.
+
+Finally, `exactTest()` was used to perform the comparison between experimental groups.
+
+Genes with an FDR below 0.1 were considered differentially expressed.
+
+## 2.5. Differential expression according to genotype (step 8.4)
+
+To evaluate the genotype effect, genes previously identified as differentially expressed according to growth condition were excluded.
+
+Wildtype and Mutant groups were compared using the same statistical procedure described above.
+
+An FDR threshold below 0.1 was applied again.
+
+## 2.6. Result generation (step 8.5)
+
+Expression plots were generated using log-transformed pseudocounts, together with histograms of P-values and plots comparing P-values against FDR values.
+
+Tables containing the differential expression results for both comparisons were also exported.
+
+## 2.7. Analysis code
+
+The following code block automatically incorporates the R script used to perform the analysis.
+
+```{r codigo-analisis, echo=FALSE, results='asis'}
+cat("```r\n")
+cat(readLines("code/analisis_RNAseq.R"), sep = "\n")
+cat("\n```")
+```
+
+# 3. Results and Discussion
+
+## 3.1. Gene filtering
+
+The initial count matrix contained 2,227 genes across four libraries.
+
+After applying the filtering criteria, 993 genes were retained for differential expression analysis.
+
+```{r resumen-filtrado}
+resumen <- data.frame(
+  Stage = c(
+    "Initial genes",
+    "Genes after filtering",
+    "Genes DE by growth condition",
+    "Genes evaluated by genotype",
+    "Genes DE by genotype"
+  ),
+  Number = c(2227, 993, 163, 830, 1)
+)
+
+knitr::kable(
+  resumen,
+  caption = "Summary of the differential expression analysis."
+)
+```
+
+## 3.2. Comparison according to growth condition
+
+A total of 163 genes with an FDR below 0.1 were identified in the comparison between planktonic and biofilm conditions.
+
+The gene `Saci_1717` showed the most significant result in the table, with a logFC of 3.70 and an FDR of approximately 7.85 × 10⁻²¹.
+
+```{r tabla-culture}
+culture <- read.delim(
+  "diff_expr/tables/table_de_genes_culture.csv",
+  row.names = 1,
+  check.names = FALSE
+)
+
+culture_display <- head(culture, 10)
+
+culture_display$PValue <- formatC(
+  culture_display$PValue,
+  format = "e",
+  digits = 3
+)
+
+culture_display$FDR <- formatC(
+  culture_display$FDR,
+  format = "e",
+  digits = 3
+)
+
+knitr::kable(
+  culture_display,
+  digits = 5,
+  caption = "Top ten genes in the growth condition comparison."
+)
+```
+
+The positive logFC indicates higher estimated expression in biofilm compared with the planktonic condition, according to the group order used in `exactTest()`.
+
+## 3.3. Comparison according to genotype
+
+After excluding genes differentially expressed according to growth condition, 830 genes were evaluated.
+
+One gene with an FDR below 0.1 was identified: `Saci_2195`, with a logFC of 2.21 and an approximate FDR of 8.54 × 10⁻⁸.
+
+```{r tabla-genotype}
+genotype <- read.delim(
+  "diff_expr/tables/table_de_genes_genotype.csv",
+  row.names = 1,
+  check.names = FALSE
+)
+
+genotype_display <- head(genotype, 10)
+
+genotype_display$PValue <- formatC(
+  genotype_display$PValue,
+  format = "e",
+  digits = 3
+)
+
+genotype_display$FDR <- formatC(
+  genotype_display$FDR,
+  format = "e",
+  digits = 3
+)
+
+knitr::kable(
+  genotype_display,
+  digits = 5,
+  caption = "Top ten genes in the genotype comparison."
+)
+```
+
+The positive logFC indicates higher estimated expression in the Mutant group compared with Wildtype, according to the group order used in the comparison.
+
+## 3.4. Data visualization
+
+### Expression according to growth condition
+
+```{r figura-culture, echo=FALSE, fig.cap="Pseudocount expression comparison between planktonic and biofilm conditions."}
+old_wd <- getwd()
+setwd("code")
+source("analisis_RNAseq.R")
+setwd(old_wd)
+
+par(mfrow = c(1, 2))
+
+plot(
+  pseudocounts$WildType_P, pseudocounts$WildType_B,
+  col = ifelse(pseudocounts$DE_C, "red", "blue"),
+  main = "Wildtype",
+  xlab = "Planktonic",
+  ylab = "Biofilm"
+)
+abline(lsfit(pseudocounts$WildType_P, pseudocounts$WildType_B))
+
+plot(
+  pseudocounts$Mutant_P, pseudocounts$Mutant_B,
+  col = ifelse(pseudocounts$DE_C, "red", "blue"),
+  main = "Mutant",
+  xlab = "Planktonic",
+  ylab = "Biofilm"
+)
+abline(lsfit(pseudocounts$Mutant_P, pseudocounts$Mutant_B))
+
+par(mfrow = c(1, 1))
+```
+
+### Expression according to genotype
+
+```{r figura-genotype, echo=FALSE, fig.cap="Pseudocount expression comparison between genotypes under each growth condition."}
+par(mfrow = c(1, 2))
+
+plot(
+  pseudocounts$WildType_P, pseudocounts$Mutant_P,
+  col = ifelse(pseudocounts$DE_G, "red", "blue"),
+  main = "Planktonic",
+  xlab = "Wildtype",
+  ylab = "Mutant"
+)
+abline(lsfit(pseudocounts$WildType_P, pseudocounts$Mutant_P))
+
+plot(
+  pseudocounts$WildType_B, pseudocounts$Mutant_B,
+  col = ifelse(pseudocounts$DE_G, "red", "blue"),
+  main = "Biofilm",
+  xlab = "Wildtype",
+  ylab = "Mutant"
+)
+abline(lsfit(pseudocounts$WildType_B, pseudocounts$Mutant_B))
+
+par(mfrow = c(1, 1))
+```
+
+### P-value distributions
+
+```{r figura-histogramas, echo=FALSE, fig.cap="P-value distributions for both comparisons."}
+par(mfrow = c(1, 2))
+
+hist(
+  results_culture$PValue,
+  main = "Growth condition",
+  xlab = "P-value"
+)
+
+hist(
+  results_genotype$PValue,
+  main = "Genotype",
+  xlab = "P-value"
+)
+
+par(mfrow = c(1, 1))
+```
+
+### P-values versus FDR
+
+```{r figura-fdr, echo=FALSE, fig.cap="Relationship between P-values and FDR values for both comparisons."}
+par(mfrow = c(1, 2))
+
+plot(
+  results_culture$PValue,
+  results_culture$FDR,
+  main = "Growth condition",
+  xlab = "P-value",
+  ylab = "FDR"
+)
+
+plot(
+  results_genotype$PValue,
+  results_genotype$FDR,
+  main = "Genotype",
+  xlab = "P-value",
+  ylab = "FDR"
+)
+
+par(mfrow = c(1, 1))
+```
+
+## 3.5. Discussion
+
+The results show a greater number of differentially expressed genes in the comparison between growth conditions than in the genotype comparison performed after excluding genes associated with growth condition.
+
+The identification of 163 genes associated with growth condition suggests that the transition between planktonic growth and biofilm formation is accompanied by substantial changes in gene expression profiles.
+
+In contrast, the identification of only one gene with an FDR below 0.1 in the genotype comparison must be interpreted considering that genes associated with growth condition were previously excluded. Therefore, this comparison does not represent the overall genotype effect, but rather the effect evaluated in the remaining gene set.
+
+An important limitation is the experimental design: only one RNA-seq library is available for each genotype-condition combination, with no biological replicates within experimental groups. This limits the estimation of biological variability and the ability to generalize the results. Consequently, statistical significance values should be considered exploratory.
+
+# 4. Conclusions
+
+1. Four RNA-seq libraries were integrated into an initial count matrix containing 2,227 genes.
+2. After filtering, 993 genes were retained for differential expression analysis.
+3. The growth condition comparison identified 163 genes with an FDR below 0.1.
+4. The genotype comparison, after excluding genes associated with growth condition, identified one gene with an FDR below 0.1.
+5. The results suggest that gene expression differences in this dataset are mainly associated with growth condition. However, these findings must be interpreted cautiously due to the absence of biological replicates.
